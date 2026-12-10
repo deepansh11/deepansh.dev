@@ -1,0 +1,45 @@
+add_newline = true
+palette = 'mocha'
+format = '$directory$git_branch$git_status$java$nodejs$python$cmd_duration$line_break$character'
+
+[palettes.mocha]
+lavender = '#b4befe'
+mauve = '#cba6f7'
+teal = '#94e2d5'
+green = '#a6e3a1'
+red = '#f38ba8'
+peach = '#fab387'
+yellow = '#f9e2af'
+
+[directory]
+style = 'bold lavender'
+truncation_length = 3
+truncate_to_repo = true
+
+[git_branch]
+symbol = 'git:'
+style = 'mauve'
+format = '[$symbol$branch]($style) '
+
+[git_status]
+style = 'red'
+
+[java]
+symbol = 'java '
+style = 'peach'
+
+[nodejs]
+symbol = 'node '
+style = 'green'
+
+[python]
+symbol = 'py '
+style = 'teal'
+
+[cmd_duration]
+min_time = 2000
+style = 'yellow'
+
+[character]
+success_symbol = '[❯](bold green)'
+error_symbol = '[❯](bold red)'

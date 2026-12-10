@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import NoteCard from '../../components/NoteCard.astro';
+import { getNotes } from '../../lib/content';
+const notes = (await getNotes()).filter((note) => note.data.kind === 'systems');
+const roadmap = [ ['01', 'Memory & ownership', 'Pointers, stack and heap, allocation, lifetime.'], ['02', 'Processes & the OS', 'System calls, files, signals, scheduling.'], ['03', 'Concurrency & networking', 'Threads, synchronization, sockets, protocols.'], ['04', 'Build a small system', 'Apply the fundamentals. Measure before optimizing.'] ];
+---
+<Base title="Systems log — Deepansh Pahwa" description="A systems-programming learning journal: memory, operating systems, concurrency, and small experiments.">
+  <section class="page-intro"><p class="eyebrow">LEARNING IN PUBLIC / FROM FIRST PRINCIPLES</p><h1>Beneath the<br /><em>abstraction.</em></h1><p>A place to document my systems-programming journey. The plan is simple: understand a concept, build something small, write down what changed.</p></section>
+  <section class="roadmap" aria-label="Learning roadmap"><div class="roadmap-heading"><p class="eyebrow">THE PATH AHEAD</p><p class="small muted">Planned topics, not a completion checklist.</p></div>{roadmap.map(([number, title, description]) => <div class="roadmap-step"><span>{number}</span><div><h2>{title}</h2><p>{description}</p></div><span class="planned">PLANNED</span></div>)}</section>
+  <div class="section-heading"><h2>The lab notebook<span>.</span></h2><a class="text-link" href="/writing/?kind=systems">Browse logs ↗</a></div>
+  {notes.length ? <div class="note-list">{notes.map((note, index) => <NoteCard note={note} index={index} />)}</div> : <div class="empty-state"><p class="eyebrow">CHAPTER ZERO</p><h2>The notebook is open.</h2><p>The first experiment hasn’t been published yet. Future entries will live here, including the wrong turns.</p><a class="text-link" href="/rss.xml">Follow the first entry via RSS ↗</a></div>}
+</Base>

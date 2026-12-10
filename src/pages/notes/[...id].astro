@@ -1,0 +1,26 @@
+---
+import { render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getNotes, formatDate, kindLabel, readingTime, noteUrl } from '../../lib/content';
+export async function getStaticPaths() {
+  return (await getNotes()).map((note) => ({ params: { id: note.id }, props: { note } }));
+}
+interface Props { note: CollectionEntry<'notes'> }
+const { note } = Astro.props;
+const { Content, headings } = await render(note);
+const related = (await getNotes()).filter((item) => item.id !== note.id && item.data.tags.some((tag) => note.data.tags.includes(tag))).slice(0, 2);
+---
+<Base title={`${note.data.title} — Deepansh Pahwa`} description={note.data.description} article>
+  <header class="article-header"><a class="back-link" href={note.data.kind === 'systems' ? '/systems/' : '/writing/'}>← Back to {note.data.kind === 'systems' ? 'the systems log' : 'writing'}</a>
+    <div class="meta"><span class="kind">{kindLabel[note.data.kind]}</span><time datetime={note.data.date.toISOString()}>{formatDate(note.data.date)}</time><span>{readingTime(note.body)} min read</span></div>
+    {note.data.draft && <p class="draft-banner">Draft / starter content — visible locally only. Review and personalize before publishing.</p>}
+    <h1>{note.data.title}</h1><p class="article-deck">{note.data.description}</p>
+    {note.data.updated && <p class="small muted">Updated {formatDate(note.data.updated)}</p>}
+  </header>
+  <div class="article-grid"><article class="prose"><Content />
+    <footer class="article-footer"><p>Written to understand. Kept here to remember.</p><div class="tag-links">{note.data.tags.map((tag) => <a href={`/writing/?tag=${encodeURIComponent(tag)}`}>#{tag}</a>)}</div></footer>
+  </article>
+  <aside class="toc" aria-label="Table of contents"><p class="eyebrow">ON THIS PAGE</p><ol>{headings.filter((heading) => heading.depth === 2).map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol><a class="small text-link" href="/rss.xml">Subscribe via RSS ↗</a></aside></div>
+  {related.length > 0 && <section class="related"><p class="eyebrow">KEEP EXPLORING</p>{related.map((item) => <a href={noteUrl(item)}>{item.data.title} ↗</a>)}</section>}
+</Base>

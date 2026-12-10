@@ -1,0 +1,12 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { project: CollectionEntry<'projects'> }
+const { project } = Astro.props;
+---
+<article class="project-card">
+  <div class="meta"><span class="status-dot" aria-hidden="true"></span><span>{project.data.status}</span>{project.data.draft && <span class="draft-label">DRAFT</span>}</div>
+  <div class="project-glyph" aria-hidden="true">{project.id === 'auction-room' ? '↗ ↙' : '{ · }'}</div>
+  <h3><a href={`/projects/${project.id}/`}>{project.data.title} <span aria-hidden="true">↗</span></a></h3>
+  <p>{project.data.description}</p>
+  <ul class="stack" aria-label="Technology stack">{project.data.stack.map((item) => <li>{item}</li>)}</ul>
+</article>

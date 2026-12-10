@@ -1,0 +1,17 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getProjects } from '../../lib/content';
+export async function getStaticPaths() {
+  return (await getProjects()).map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+interface Props { project: CollectionEntry<'projects'> }
+const { project } = Astro.props;
+const { Content } = await render(project);
+---
+<Base title={`${project.data.title} — Deepansh Pahwa`} description={project.data.description}>
+  <header class="article-header"><a class="back-link" href="/projects/">← Back to projects</a><p class="eyebrow">PERSONAL PROJECT / {project.data.status.toUpperCase()}</p>{project.data.draft && <p class="draft-banner">Draft / starter content — local preview only.</p>}<h1>{project.data.title}</h1><p class="article-deck">{project.data.description}</p><ul class="stack">{project.data.stack.map((item) => <li>{item}</li>)}</ul>
+    <div class="project-links">{project.data.source && <a class="button" href={project.data.source}>Source code ↗</a>}{project.data.demo && <a class="button" href={project.data.demo}>Live project ↗</a>}</div>
+  </header>
+  <article class="prose standalone"><Content /></article>
+</Base>

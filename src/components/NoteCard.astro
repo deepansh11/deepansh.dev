@@ -1,0 +1,15 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, kindLabel, noteUrl, readingTime } from '../lib/content';
+interface Props { note: CollectionEntry<'notes'>; index?: number }
+const { note, index } = Astro.props;
+---
+<article class="note-card" data-search={`${note.data.title} ${note.data.description} ${note.data.tags.join(' ')}`.toLowerCase()} data-kind={note.data.kind} data-tags={JSON.stringify(note.data.tags)}>
+  <span class="note-number" aria-hidden="true">{index !== undefined ? String(index + 1).padStart(2, '0') : '↳'}</span>
+  <div class="note-body">
+    <div class="meta"><span class:list={['kind', note.data.kind]}>{kindLabel[note.data.kind]}</span>{note.data.draft && <span class="draft-label">DRAFT · LOCAL PREVIEW</span>}<time datetime={note.data.date.toISOString()}>{formatDate(note.data.date)}</time></div>
+    <h3><a href={noteUrl(note)}>{note.data.title}<span aria-hidden="true"> ↗</span></a></h3>
+    <p>{note.data.description}</p>
+    <div class="note-bottom"><span>{note.data.tags.map((tag) => <a href={`/writing/?tag=${encodeURIComponent(tag)}`}>#{tag}</a>)}</span><span>{readingTime(note.body)} min read</span></div>
+  </div>
+</article>

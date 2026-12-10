@@ -1,0 +1,60 @@
+---
+import Base from '../../layouts/Base.astro';
+import NoteCard from '../../components/NoteCard.astro';
+import { getNotes } from '../../lib/content';
+const notes = await getNotes();
+const tags = [...new Set(notes.flatMap((note) => note.data.tags))].sort();
+---
+<Base title="Writing — Deepansh Pahwa" description="Essays, field notes, and systems-programming logs. Thinking through software by writing about it.">
+  <section class="page-intro"><p class="eyebrow">THE JOURNAL / INDEX</p><h1>Thinking,<br /><em>out loud.</em></h1><p>Production lessons, small experiments, and the questions that survive the first draft.</p></section>
+  <section aria-label="Article index">
+    <div class="filter-bar" id="filters" hidden>
+      <label class="search-label" for="search">Search notes<input id="search" type="search" placeholder="A topic, a title, a question…" autocomplete="off" /></label>
+      <div class="filter-field"><label for="tag">Topic</label><select id="tag"><option value="">All topics</option>{tags.map((tag) => <option value={tag}>{tag}</option>)}</select></div>
+      <div class="filter-field"><label for="kind">Format</label><select id="kind"><option value="">All formats</option><option value="essay">Essays</option><option value="fieldnote">Field notes</option><option value="systems">Systems log</option></select></div>
+    </div>
+    <p class="result-count" id="result-count" role="status" aria-live="polite">{notes.length} {notes.length === 1 ? 'note' : 'notes'}</p>
+    <div class="note-list">{notes.map((note, index) => <NoteCard note={note} index={index} />)}</div>
+    <p id="no-results" class="empty-state" hidden>No notes match that search. Try another topic.</p>
+    <noscript><p class="muted">All notes are shown above. Search and filters need JavaScript; reading does not.</p></noscript>
+  </section>
+  <script>
+    const filters = document.querySelector<HTMLElement>('#filters')!;
+    const search = document.querySelector<HTMLInputElement>('#search')!;
+    const tag = document.querySelector<HTMLSelectElement>('#tag')!;
+    const kind = document.querySelector<HTMLSelectElement>('#kind')!;
+    const cards = [...document.querySelectorAll<HTMLElement>('.note-card')];
+    const params = new URLSearchParams(location.search);
+    filters.hidden = false;
+    search.value = params.get('q') || '';
+    const initialTag = params.get('tag') || '';
+    if ([...tag.options].some((option) => option.value === initialTag)) tag.value = initialTag;
+    else if (initialTag) search.value = initialTag;
+    const initialKind = params.get('kind') || '';
+    if ([...kind.options].some((option) => option.value === initialKind)) kind.value = initialKind;
+    function filter(updateUrl = true) {
+      let count = 0;
+      const words = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      cards.forEach((card) => {
+        const visible = words.every((word) => card.dataset.search?.includes(word))
+          && (!tag.value || (JSON.parse(card.dataset.tags || '[]') as string[]).includes(tag.value))
+          && (!kind.value || card.dataset.kind === kind.value);
+        card.hidden = !visible;
+        if (visible) count++;
+      });
+      document.querySelector('#result-count')!.textContent = `${count} ${count === 1 ? 'note' : 'notes'}`;
+      (document.querySelector('#no-results') as HTMLElement).hidden = count > 0;
+      if (updateUrl) {
+        const next = new URLSearchParams();
+        if (search.value.trim()) next.set('q', search.value.trim());
+        if (tag.value) next.set('tag', tag.value);
+        if (kind.value) next.set('kind', kind.value);
+        history.replaceState(null, '', `${location.pathname}${next.size ? `?${next}` : ''}`);
+      }
+    }
+    search.addEventListener('input', () => filter());
+    tag.addEventListener('change', () => filter());
+    kind.addEventListener('change', () => filter());
+    filter(false);
+  </script>
+</Base>

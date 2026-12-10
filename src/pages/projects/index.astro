@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getProjects } from '../../lib/content';
+const projects = await getProjects();
+---
+<Base title="Projects — Deepansh Pahwa" description="Personal projects, experiments, and the engineering decisions behind them.">
+  <section class="page-intro"><p class="eyebrow">THE PROJECT SHELF</p><h1>Learn it.<br /><em>Build it.</em></h1><p>Software as a way of asking better questions. A shelf for ongoing work, not just finished things.</p></section>
+  <div class="project-grid">{projects.map((project) => <ProjectCard project={project} />)}</div>
+  <p class="shelf-note">Work projects stay at work. These are personal builds and public experiments.</p>
+</Base>

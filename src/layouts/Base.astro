@@ -1,0 +1,81 @@
+---
+import '../styles/global.css';
+import { socialProfiles } from '../lib/profile';
+interface Props {
+  title?: string;
+  description?: string;
+  article?: boolean;
+}
+const {
+  title = 'Deepansh Pahwa — Engineering, in practice.',
+  description = 'An engineering journal by Deepansh Pahwa. Production systems, mobile software, and learning how computers work beneath the abstractions.',
+  article = false,
+} = Astro.props;
+const path = Astro.url.pathname;
+const configured = Astro.site && !['localhost', '127.0.0.1'].includes(Astro.site.hostname);
+const canonical = configured ? new URL(path, Astro.site).href : undefined;
+const nav = [ ['Writing', '/writing/'], ['Projects', '/projects/'], ['Systems log', '/systems/'], ['About', '/about/'] ];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#171820" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={configured ? 'index,follow' : 'noindex,nofollow'} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={new URL('/og.png', Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Deepansh Pahwa — Engineering, in practice." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title="Deepansh's engineering journal" href="/rss.xml" />
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('journal-theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header shell">
+      <a class="brand" href="/" aria-label="Deepansh Pahwa, home"><span class="monogram">dp<span>.</span></span><span class="brand-label">DEEPANSH PAHWA<span>ENGINEERING JOURNAL</span></span></a>
+      <nav aria-label="Main navigation">
+        {nav.map(([label, href]) => <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+      </nav>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch color theme" hidden>◐</button>
+    </header>
+    <main id="main" class="shell"><slot /></main>
+    <footer class="site-footer shell">
+      <div><a class="footer-sign" href="/">Deepansh Pahwa<span> / </span></a><span>Built to think out loud.</span></div>
+      <div class="footer-links">{socialProfiles.map(({ label, url }) => <a href={url} rel="me">{label} ↗</a>)}<a href="/rss.xml">RSS ↗</a><a href="/colophon/">Colophon</a><span>© {new Date().getFullYear()}</span></div>
+    </footer>
+    <script>
+      const toggle = document.querySelector<HTMLButtonElement>('#theme-toggle');
+      if (toggle) {
+        toggle.hidden = false;
+        const update = () => {
+          const light = document.documentElement.dataset.theme === 'light';
+          toggle.setAttribute('aria-label', `Switch to ${light ? 'dark' : 'light'} theme`);
+          toggle.textContent = light ? '◑' : '◐';
+        };
+        update();
+        toggle.addEventListener('click', () => {
+          const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          try { localStorage.setItem('journal-theme', theme); } catch {}
+          update();
+        });
+      }
+    </script>
+  </body>
+</html>
